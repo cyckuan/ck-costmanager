@@ -33,6 +33,6 @@ related: [ck-statusline, ck-agent-manager]
 maturity: working
 status: active
 reusable_candidates:
-  - config/modelcost.json model-rate table, which is byte-identical to the copy in ck-statusline and should be one shared block.
+  - config/modelcost.json model-rate table (byte-identical to ck-statusline's own copy).
   - Per-project JSONL cost ledger as a shared cost signal for a foundry that runs many agents.
 updated: 2026-11-29
