@@ -25,13 +25,13 @@ Use this when you want to run the plugin from a working copy on disk.
 1. Clone the repository somewhere convenient:
 
 ```bash
-git clone git@github.com:cyckuan/ck-costmanager.git ~/cc/ck-costmanager
+git clone git@github.com:cyckuan/ck-costmanager.git ~/cc/tools/ck-costmanager
 ```
 
 2. Register the clone as a local marketplace and install the plugin:
 
 ```bash
-claude plugin marketplace add ~/cc/ck-costmanager
+claude plugin marketplace add ~/cc/tools/ck-costmanager
 claude plugin install ck-costmanager@ck-costmanager
 ```
 
