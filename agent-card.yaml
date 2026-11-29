@@ -1,0 +1,38 @@
+# agent-card — this project's manifest for the ~/cc foundry.
+# Spec: ~/cc/agent/ck-agent-manager/foundry/schema/agent-card.v1.md
+schema: agent-card/v1
+name: ck-costmanager
+kind: block
+summary: >-
+  A Claude Code plugin that logs token usage and cost per project on every Stop hook,
+  with budgets, per-model and sub-agent breakdowns, and a terminal cumulative-cost chart.
+load_when:
+  - Checking what a project or session has cost in Claude tokens.
+  - Setting or tracking a budget for AI-assisted work, e.g. for a client.
+  - Producing per-project spend records for invoicing.
+  - Comparing spend across several tracked projects.
+keywords: [cost, tokens, budget, usage, billing, invoice, spend, model-pricing, cmgr]
+provides:
+  - id: log-token-cost
+    description: Stop hook appends per-call model, tokens and USD cost to ~/.claude/cost-logs/*.jsonl, keyed by git remote.
+  - id: report-project-cost
+    description: /cmgr report shows a cost summary and cumulative chart against budget for the current project.
+  - id: summarise-all-projects
+    description: /cmgr projects shows spend across every tracked project.
+  - id: set-cost-budget
+    description: /cmgr budget sets a budget; /cmgr off and on pause and resume tracking.
+requires: []
+interfaces:
+  commands: [/cmgr]
+  skills: []
+  agents: []
+  mcp: []
+  scripts: [scripts/cost.js]
+  hooks: [Stop (cost.js log)]
+related: [ck-statusline, ck-agent-manager]
+maturity: working
+status: active
+reusable_candidates:
+  - config/modelcost.json model-rate table, which is byte-identical to the copy in ck-statusline and should be one shared block.
+  - Per-project JSONL cost ledger as a shared cost signal for a foundry that runs many agents.
+updated: 2026-11-29
