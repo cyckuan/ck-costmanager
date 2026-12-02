@@ -67,6 +67,8 @@ To also remove cost logs:
 rm -rf ~/.claude/cost-logs/
 ```
 
+If you set `CLAUDE_COST_LOG_DIR`, delete that directory instead.
+
 ## Commands
 
 | Command | Description |
