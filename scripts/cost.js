@@ -239,6 +239,7 @@ function cmdReset() {
 
   if (fs.existsSync(logPath)) fs.writeFileSync(logPath, '');
   ps.lastOffset = 0;
+  ps.offsets = {};
   saveState(state);
   console.log(`${c.underBudget}Cost log cleared${c.reset} for ${c.header}${projectId}${c.reset}`);
 }
@@ -560,7 +561,7 @@ function cmdLog() {
 
       const resolvedTranscript = path.resolve(transcriptPath);
       const claudeDir = path.join(os.homedir(), '.claude');
-      if (!resolvedTranscript.startsWith(claudeDir)) {
+      if (!resolvedTranscript.startsWith(claudeDir + path.sep)) {
         process.stdout.write('{"decision":"approve"}');
         process.exit(0);
       }
@@ -571,7 +572,15 @@ function cmdLog() {
       const content = fs.readFileSync(transcriptPath, 'utf8');
       const tLines = content.trim().split('\n');
 
-      const lastOffset = ps.lastOffset || 0;
+      // Offsets are kept per transcript: each session has its own file, so one
+      // project-wide offset would skip the start of a new session's transcript.
+      // State written before this change has only lastOffset; use it once, for the
+      // first transcript seen, so the session in progress is not logged twice.
+      const legacy = !ps.offsets;
+      if (legacy) ps.offsets = {};
+      let lastOffset = ps.offsets[resolvedTranscript];
+      if (lastOffset === undefined) lastOffset = legacy ? (ps.lastOffset || 0) : 0;
+      if (lastOffset > tLines.length) lastOffset = 0;  // transcript was rewritten
       const newLines = tLines.slice(lastOffset);
 
       const seen = new Set();
@@ -606,6 +615,7 @@ function cmdLog() {
         fs.appendFileSync(logPath, JSON.stringify(entry) + '\n');
       }
 
+      ps.offsets[resolvedTranscript] = tLines.length;
       ps.lastOffset = tLines.length;
       saveState(state);
     } catch (e) {
