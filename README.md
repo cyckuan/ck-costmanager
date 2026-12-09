@@ -75,6 +75,7 @@ If you set `CLAUDE_COST_LOG_DIR`, delete that directory instead.
 |---------|-------------|
 | `/cmgr report` | Show cost summary with cumulative chart (current project) |
 | `/cmgr projects` | Show summary of all tracked projects |
+| `/cmgr day YYYY-MM-DD` | One local day's cost per log as JSON (read-only; set `TZ`); the source total a cost ledger reconciles against |
 | `/cmgr budget <USD>` | Set session budget (default: $10) |
 | `/cmgr off` | Pause tracking |
 | `/cmgr on` | Resume tracking |

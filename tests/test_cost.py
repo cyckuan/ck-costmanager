@@ -248,6 +248,26 @@ def main():
         got = empty.log_entries(pid) or []
         check("legacy lastOffset is honoured for the session in progress", [e["input"] for e in got] == [2], got)
 
+        # ── day: one local day's cost per log, read-only ──
+        dl = Path(tmp) / "daylogs"; dl.mkdir()
+        sy = {"TZ": "Australia/Sydney", "CLAUDE_COST_LOG_DIR": str(dl)}
+        ms = lambda iso: int(__import__("datetime").datetime.fromisoformat(iso).timestamp() * 1000)
+        (dl / "acme_a.jsonl").write_text("".join(json.dumps(x) + "\n" for x in (
+            {"ts": ms("2026-12-07T23:59:59+11:00"), "model": "opus", "input": 1000, "output": 0},
+            {"ts": ms("2026-12-08T00:00:00+11:00"), "model": "opus", "input": 1000, "output": 10},
+            {"ts": ms("2026-12-08T23:59:59+11:00"), "model": "sonnet", "input": 0, "output": 100, "cacheRead": 5000})) + "not json\n")
+        (dl / "acme_b.jsonl").write_text(json.dumps({"ts": ms("2026-12-09T00:00:00+11:00"), "model": "haiku", "input": 9}) + "\n")
+        rc, out, _ = sb.run("day", "2026-12-08", env=sy)
+        d = json.loads(out)
+        want = cost("opus", 1000, 10) + cost("sonnet", 0, 100, 0, 5000)
+        check("day: only that local day's entries, priced by model", rc == 0 and list(d["logs"]) == ["acme_a.jsonl"]
+              and d["logs"]["acme_a.jsonl"]["entries"] == 2 and abs(d["total"] - want) < 1e-12, out)
+        check("day: each log names the lines it came from", d["logs"]["acme_a.jsonl"]["lines"] == [2, 3], out)
+        before = {f.name: f.read_text() for f in dl.iterdir()}
+        rc, out, err = sb.run("day", "8 Dec", env=sy)
+        check("day: a bad date prints usage and exits 2; no file is changed", rc == 2 and "Usage" in err
+              and before == {f.name: f.read_text() for f in dl.iterdir()}, err)
+
     print(f"\n{'FAIL' if FAILS else 'PASS'}: test_cost.py, {len(FAILS)} failed")
     return 1 if FAILS else 0
 

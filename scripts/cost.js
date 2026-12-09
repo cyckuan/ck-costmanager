@@ -747,6 +747,42 @@ function formatTimeAgo(ts) {
 }
 
 // ─── MAIN ──────────────────────────────────────────────────────────────────────
+
+// ─── DAY ───────────────────────────────────────────────────────────────────────
+// `cost.js day YYYY-MM-DD`: each log's cost for one local calendar day (the process's time zone; set TZ), as JSON.
+// Read-only. It is the source total a cost ledger reconciles against (agent-gm, money-visible test 1, 9 December 2026).
+function cmdDay(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+    console.error('Usage: cost.js day YYYY-MM-DD');
+    process.exitCode = 2;
+    return;
+  }
+  const [y, m, d] = date.split('-').map(Number);
+  const start = new Date(y, m - 1, d).getTime();
+  const end = new Date(y, m - 1, d + 1).getTime();
+  const costs = loadCosts();
+  const logs = {};
+  let total = 0;
+  const files = fs.existsSync(LOG_DIR) ? fs.readdirSync(LOG_DIR).filter(f => f.endsWith('.jsonl')).sort() : [];
+  for (const f of files) {
+    const lines = fs.readFileSync(path.join(LOG_DIR, f), 'utf8').split('\n');
+    let cost = 0, entries = 0, first = 0, last = 0;
+    lines.forEach((line, i) => {
+      if (!line.trim()) return;
+      let e;
+      try { e = JSON.parse(line); } catch { return; }
+      if (!(e.ts >= start && e.ts < end)) return;
+      const r = costs[e.model || 'opus'] || costs.opus;
+      cost += ((e.input || 0) * r.input + (e.output || 0) * r.output + (e.cacheWrite || 0) * r.cacheWrite + (e.cacheRead || 0) * r.cacheRead) / 1_000_000;
+      entries++;
+      if (!first) first = i + 1;
+      last = i + 1;
+    });
+    if (entries) { logs[f] = { cost, entries, lines: [first, last] }; total += cost; }
+  }
+  console.log(JSON.stringify({ date, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, currency: 'USD', total, logs }, null, 1));
+}
+
 const cmd = process.argv[2] || 'report';
 
 switch (cmd) {
@@ -757,6 +793,7 @@ switch (cmd) {
   case 'report': cmdReport(); break;
   case 'projects': cmdProjects(); break;
   case 'log': cmdLog(); break;
+  case 'day': cmdDay(process.argv[3]); break;
   default:
     console.log(`Usage: /cost ${c.header}report${c.reset} | ${c.header}projects${c.reset} | ${c.budgetText}budget${c.reset} <USD> | ${c.gradOver}off${c.reset} | ${c.underBudget}on${c.reset} | reset`);
 }
