@@ -213,3 +213,9 @@ Edit this file to update pricing when rates change.
 ## License
 
 MIT
+
+## Asset scripts and the lockfile
+
+`package.json` is only for the scripts that draw the preview images (canvas); the plugin itself needs no npm packages. `package-lock.json` is
+tracked so `npm ci --ignore-scripts` installs the same versions every time; after changing `package.json`, run
+`npm install --package-lock-only --ignore-scripts` and commit both files.
