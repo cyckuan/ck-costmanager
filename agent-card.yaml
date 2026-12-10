@@ -21,6 +21,8 @@ provides:
     description: /cmgr projects shows spend across every tracked project.
   - id: set-cost-budget
     description: /cmgr budget sets a budget; /cmgr off and on pause and resume tracking.
+  - id: day-cost-json
+    description: node scripts/cost.js day YYYY-MM-DD prints one local day's cost per log as JSON, read-only (for a foundry cost ledger).
 requires: []
 interfaces:
   commands: [/cmgr]
@@ -35,4 +37,4 @@ status: active
 reusable_candidates:
   - config/modelcost.json model-rate table (byte-identical to ck-statusline's own copy).
   - Per-project JSONL cost ledger as a shared cost signal for a foundry that runs many agents.
-updated: 2026-12-02
+updated: 2026-12-10
