@@ -37,4 +37,4 @@ status: active
 reusable_candidates:
   - config/modelcost.json model-rate table (byte-identical to ck-statusline's own copy).
   - Per-project JSONL cost ledger as a shared cost signal for a foundry that runs many agents.
-updated: 2026-12-10
+updated: 2026-12-11
